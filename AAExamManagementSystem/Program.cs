@@ -101,6 +101,7 @@ builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Emai
 builder.Services.PostConfigure<EmailSettings>(settings =>
     settings.Password = builder.Configuration["ad-astra-exam-password"]);
 builder.Services.AddSingleton<IRegistrationNotifier, SmtpRegistrationNotifier>();
+builder.Services.AddSingleton<IPasswordResetNotifier, SmtpPasswordResetNotifier>();
 
 builder.Services.AddApiVersioning(options =>
 {

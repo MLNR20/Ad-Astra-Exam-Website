@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Mail;
 using System.Text;
 using Microsoft.Extensions.Options;
 
@@ -54,7 +53,7 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
         {
             try
             {
-                await SendAsync(email, subject, body, htmlBody);
+                await SmtpMail.SendAsync(_settings, email, subject, body, htmlBody);
             }
             catch (Exception ex)
             {
@@ -175,28 +174,5 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
             </body>
             </html>
             """;
-    }
-
-    private async Task SendAsync(string recipient, string subject, string body, string htmlBody)
-    {
-        // Google shows app passwords in groups of four separated by spaces; the spaces are not part of it.
-        var password = new string(_settings.Password!.Where(c => !char.IsWhiteSpace(c)).ToArray());
-
-        using var client = new SmtpClient(_settings.Host, _settings.Port)
-        {
-            EnableSsl = true,
-            Credentials = new NetworkCredential(string.IsNullOrWhiteSpace(_settings.Username) ? _settings.From : _settings.Username.Trim(), password),
-            Timeout = 15_000,
-        };
-
-        using var message = new MailMessage(new MailAddress(_settings.From, "Ad Astra Recruitment"), new MailAddress(recipient))
-        {
-            Subject = subject,
-            Body = body,
-            IsBodyHtml = false,
-        };
-        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(htmlBody, null, "text/html"));
-
-        await client.SendMailAsync(message);
     }
 }

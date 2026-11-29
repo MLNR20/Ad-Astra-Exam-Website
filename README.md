@@ -111,6 +111,8 @@ Some of the seeded staff accounts:
 
 Seeded accounts, including the administrator, and their local passwords are defined in [`IdentitySeeder.cs`](AAExamManagementSystem/Data/IdentitySeeder.cs).
 
+"Forgot password" emails a reset link to the account's address. When running in Development without email configured, the link appears on the confirmation page instead.
+
 To try the applicant journey, register a new applicant at `/Signup`. The seeded applicant users have no applicant profile, so they cannot take an exam. Slots start every 90 minutes from 8:00 AM (the last at 6:30 PM, Philippine time), only upcoming ones can be booked, and an exam stays closed until its slot begins. Book the next slot to avoid a long wait.
 
 ## Configuration
@@ -120,7 +122,8 @@ Settings come from `appsettings.json` and can be overridden with environment var
 | Environment variable | Purpose | Default |
 |---|---|---|
 | `ConnectionStrings__DefaultConnection` | SQL Server connection string | `localhost`, database `EMS_dv` |
-| `ad-astra-exam-password` | SMTP password or relay key. Email is skipped when empty | empty |
+| `ad-astra-exam-password` | SMTP password or relay key. Registration and password reset emails are skipped when empty | empty |
+| `App__PublicUrl` | Public address of the site, used in password reset links | the Azure App Service host name, or the request address in Development |
 | `Email__Host` | SMTP server | `smtp.gmail.com` |
 | `Email__Port` | SMTP port | `587` |
 | `Email__From` | Sender address | set in `appsettings.json` |
@@ -158,7 +161,7 @@ The container needs a SQL Server it can reach over the network, using SQL authen
 
 ## Deployment
 
-Pushing to `main` runs [the GitHub Actions workflow](.github/workflows/main_adastraexamweb.yml), which builds the solution and deploys it to Azure App Service. The App Service must provide the connection string and any email settings.
+Pushing to `main` runs [the GitHub Actions workflow](.github/workflows/main_adastraexamweb.yml), which builds the solution and deploys it to Azure App Service. The App Service must provide the connection string and any email settings. Password reset links use the App Service host name unless `App__PublicUrl` is set, for example to a custom domain. Other hosts must set `App__PublicUrl`.
 
 ## Project structure
 
