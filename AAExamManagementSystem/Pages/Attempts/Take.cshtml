@@ -49,6 +49,14 @@
             </div>
             <a asp-page="/ApplicantPortal" class="btn btn-outline-secondary">Back to Applicant Portal</a>
         }
+        else if (Model.NeedsExamSignIn)
+        {
+            <div class="alert alert-success">
+                Your previous exam is submitted: you scored @Model.SubmittedScore out of @Model.SubmittedMaxScore.
+                Sign in with your student number and exam password to start your next one.
+            </div>
+            <a asp-page="/ApplicantPortal" asp-route-examSignIn="true" class="btn btn-dark">Sign in to the next exam</a>
+        }
         else if (Model.TotalPages == 0)
         {
             <p class="fs-5 mb-3">

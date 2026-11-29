@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using AAExamManagementSystem.Models.Entities;
 using AAExamManagementSystem.Repository;
+using AAExamManagementSystem.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -47,6 +48,10 @@ internal static class TestSupport
             .Returns((string? target) => !string.IsNullOrEmpty(target) && target.StartsWith('/') && !target.StartsWith("//"));
         model.Url = url.Object;
     }
+
+    // For tests of the exam itself: the applicant has already entered their student number and exam password.
+    public static IExamAccess SignedInToExam() =>
+        Mock.Of<IExamAccess>(a => a.IsGranted(It.IsAny<HttpContext>(), It.IsAny<int>()) == true);
 
     public static Mock<UserManager<ApplicationUser>> UserManagerReturning(ApplicationUser? currentUser)
     {

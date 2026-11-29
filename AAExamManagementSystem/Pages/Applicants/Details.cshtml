@@ -72,6 +72,7 @@
                     <thead>
                         <tr>
                             <th class="text-start">Department</th>
+                            <th class="text-start">Exam Password</th>
                             <th class="text-start">Date Taken</th>
                             <th class="text-start">Score</th>
                             <th class="text-start">Status</th>
@@ -83,6 +84,7 @@
                         {
                             <tr>
                                 <td class="text-start">@(attempt.Section ?? "-")</td>
+                                <td class="text-start"><code class="fs-6">@(attempt.ExamPassword ?? "-")</code></td>
                                 <td class="text-start">@LocalTime.Taken(attempt.DateTaken)</td>
                                 <td class="text-start">@(attempt.IsSubmitted ? $"{attempt.TotalScore} / {attempt.MaxScore}" : "-")</td>
                                 <td class="text-start">

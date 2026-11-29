@@ -86,7 +86,9 @@ public class ExamStageBuilderTests
             var userManager = TestSupport.CreateUserManager();
             userManager.Setup(m => m.GetUserId(It.IsAny<System.Security.Claims.ClaimsPrincipal>())).Returns(userId);
             var notifications = new NotificationService(Db, Mock.Of<IHubContext<NotificationHub>>(), Mock.Of<IMapper>(), userManager.Object);
-            var model = new TakeModel(Db, userManager.Object, new QuestionChoiceService(Db), notifications, NullLogger<TakeModel>.Instance);
+            var model = new TakeModel(
+                Db, userManager.Object, new QuestionChoiceService(Db), notifications, NullLogger<TakeModel>.Instance,
+                TestSupport.SignedInToExam());
             TestSupport.Attach(model, TestSupport.PrincipalFor(AppRoles.Applicant));
             return model;
         }

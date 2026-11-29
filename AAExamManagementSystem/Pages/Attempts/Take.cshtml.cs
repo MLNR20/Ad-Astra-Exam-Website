@@ -21,19 +21,22 @@ public class TakeModel : PageModel
 
     private readonly NotificationService _notificationService;
     private readonly ILogger<TakeModel> _logger;
+    private readonly IExamAccess _examAccess;
 
     public TakeModel(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
         QuestionChoiceService choiceService,
         NotificationService notificationService,
-        ILogger<TakeModel> logger)
+        ILogger<TakeModel> logger,
+        IExamAccess examAccess)
     {
         _context = context;
         _userManager = userManager;
         _choiceService = choiceService;
         _notificationService = notificationService;
         _logger = logger;
+        _examAccess = examAccess;
     }
 
     // Lets the department's editors know an exam is waiting for review. The applicant's submission is already
@@ -67,6 +70,9 @@ public class TakeModel : PageModel
 
     // Set when the next exam's booked slot has not started yet; the exam stays closed until then.
     public DateTime? NotOpenUntil { get; set; }
+
+    // Set right after a submission when the next exam still needs its own sign-in, so the score stays on screen.
+    public bool NeedsExamSignIn { get; set; }
 
     public string? FirstChoice { get; set; }
 
@@ -149,6 +155,17 @@ public class TakeModel : PageModel
             return Page();
         }
 
+        if (!IsSignedInToExam())
+        {
+            if (SubmittedScore is null)
+            {
+                return RedirectToExamSignIn();
+            }
+
+            NeedsExamSignIn = true;
+            return Page();
+        }
+
         CurrentPage = Math.Clamp(pageNum, 1, TotalPages);
         CurrentPageQuestions = Pages[CurrentPage - 1];
         ApplyCurrentPageText();
@@ -187,6 +204,11 @@ public class TakeModel : PageModel
         if (TotalPages == 0)
         {
             return Page();
+        }
+
+        if (!IsSignedInToExam())
+        {
+            return RedirectToExamSignIn();
         }
 
         CurrentPage = Math.Clamp(pageNum, 1, TotalPages);
@@ -333,6 +355,12 @@ public class TakeModel : PageModel
         return true;
     }
 
+    // An exam with a password opens only once the applicant has entered it, with their student number.
+    private bool IsSignedInToExam() =>
+        _activeAttempt is not { Password.Length: > 0 } attempt || _examAccess.IsGranted(HttpContext, attempt.Id);
+
+    private IActionResult RedirectToExamSignIn() => RedirectToPage("/ApplicantPortal", new { examSignIn = true });
+
     private async Task<IList<Attempt>> LoadAttemptsAsync(Applicant applicant)
     {
         return await _context.Attempts
@@ -343,19 +371,7 @@ public class TakeModel : PageModel
 
     private async Task LoadExamPagesAsync(Applicant applicant, IList<Attempt> attempts)
     {
-        // The next exam is the first untaken attempt (in signup order) whose section has questions.
-        _activeAttempt = null;
-        SectionName = null;
-        foreach (var pending in attempts.Where(a => a.DateTaken is null))
-        {
-            var resolved = await ResolveSectionNameAsync(pending.Section);
-            if (resolved is not null)
-            {
-                _activeAttempt = pending;
-                SectionName = resolved;
-                break;
-            }
-        }
+        (_activeAttempt, SectionName) = await ExamQueue.NextAsync(_context, attempts);
 
         Pages = new List<IList<QuestionDto>>();
 
@@ -408,29 +424,6 @@ public class TakeModel : PageModel
         }
 
         return dtos;
-    }
-
-    private async Task<string?> ResolveSectionNameAsync(string? choice)
-    {
-        if (string.IsNullOrWhiteSpace(choice))
-        {
-            return null;
-        }
-
-        var trimmedChoice = choice.Trim();
-
-        var hasQuestions = await _context.Questions
-            .AnyAsync(q => q.IsActive && q.Section.IsActive && q.Section.Name.ToLower() == trimmedChoice.ToLower());
-
-        if (!hasQuestions)
-        {
-            return null;
-        }
-
-        return await _context.Sections
-            .Where(s => s.IsActive && s.Name.ToLower() == trimmedChoice.ToLower())
-            .Select(s => s.Name)
-            .FirstAsync();
     }
 
     private void ApplyCurrentPageText()

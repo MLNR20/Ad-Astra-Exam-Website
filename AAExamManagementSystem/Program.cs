@@ -92,6 +92,7 @@ builder.Services.AddScoped<IQuestionService, QuestionService>();
 builder.Services.AddScoped<QuestionChoiceService>();
 builder.Services.AddScoped<IQuestionChoiceService>(sp => sp.GetRequiredService<QuestionChoiceService>());
 builder.Services.AddScoped<NotificationService>();
+builder.Services.AddSingleton<IExamAccess, ExamAccessCookie>();
 
 builder.Services.Configure<RefreshTokenSettings>(builder.Configuration.GetSection("RefreshToken"));
 builder.Services.AddSingleton(TimeProvider.System);

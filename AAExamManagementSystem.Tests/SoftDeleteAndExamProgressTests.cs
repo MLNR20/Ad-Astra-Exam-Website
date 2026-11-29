@@ -68,7 +68,8 @@ public class SoftDeleteAndExamProgressTests
                 Db, Mock.Of<IHubContext<NotificationHub>>(), Mock.Of<IMapper>(), userManager.Object);
 
             var model = new TakeModel(
-                Db, userManager.Object, new QuestionChoiceService(Db), notifications, NullLogger<TakeModel>.Instance);
+                Db, userManager.Object, new QuestionChoiceService(Db), notifications, NullLogger<TakeModel>.Instance,
+                TestSupport.SignedInToExam());
             TestSupport.Attach(model, TestSupport.PrincipalFor(AppRoles.Applicant));
             return model;
         }

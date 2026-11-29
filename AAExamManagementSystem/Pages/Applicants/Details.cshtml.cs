@@ -29,7 +29,8 @@ public class DetailsModel : PageModel
         int MaxScore,
         bool IsSubmitted,
         bool IsApproved,
-        int PendingEvaluationCount);
+        int PendingEvaluationCount,
+        string? ExamPassword);
 
     public Applicant Applicant { get; set; } = null!;
 
@@ -84,7 +85,9 @@ public class DetailsModel : PageModel
                 at.Answers.Sum(ans => ans.Question.Score),
                 at.DateTaken != null,
                 at.IsApproved,
-                at.Answers.Count(ans => ans.IsCorrect == null)))
+                at.Answers.Count(ans => ans.IsCorrect == null),
+                // Staff hand this to the applicant; it's no use once the exam is submitted.
+                at.DateTaken == null ? at.Password : null))
             .ToList();
 
         return Page();
