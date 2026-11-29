@@ -9,7 +9,7 @@ Built with ASP.NET Core (.NET 10), Razor Pages, Entity Framework Core, SQL Serve
 **Applicants**
 
 - Register through a step-by-step form, pick a first and second choice department, and book a 90-minute slot for each
-- Receive a styled HTML registration email (when SMTP is configured)
+- Receive a styled HTML registration email with the password for each exam (when SMTP is configured)
 - Sign in with their student number and exam password to start an exam
 - Take a multi-page exam that opens at the booked time and saves progress between pages
 - Track submitted attempts in the applicant portal, and apply again as a returning applicant
@@ -18,7 +18,7 @@ Built with ASP.NET Core (.NET 10), Razor Pages, Entity Framework Core, SQL Serve
 
 - Dashboard of applicants and attempts for their own department
 - Live notifications when an exam is submitted
-- Look up an applicant's exam password, to hand out on exam day (editors and administrators)
+- Look up an applicant's exam password, for anyone who doesn't have it from email (editors and administrators)
 - Automatic scoring for multiple-choice questions, manual grading for written answers, then approval
 - Question authoring and exam page layout
 - Exam preview, and editors can add staff to their department
@@ -117,7 +117,7 @@ Seeded accounts, including the administrator, and their local passwords are defi
 
 To try the applicant journey, register a new applicant at `/Signup`. The seeded applicant users have no applicant profile, so they cannot take an exam. Slots start every 90 minutes from 8:00 AM (the last at 6:30 PM, Philippine time), only upcoming ones can be booked, and an exam stays closed until its slot begins. Book the next slot to avoid a long wait.
 
-Once the slot begins, "Take exam" on the applicant portal asks for the student number and an exam password. Find the password by signing in as an administrator, or as that department's editor, and opening the applicant under **Applicants**.
+Once the slot begins, "Take exam" on the applicant portal asks for the student number and an exam password. The registration email lists the password when email is configured. Otherwise, find it by signing in as an administrator, or as that department's editor, and opening the applicant under **Applicants**. Applying again as a returning applicant doesn't send an email, so those passwords come from staff.
 
 ## Configuration
 

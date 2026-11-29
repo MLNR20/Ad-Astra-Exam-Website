@@ -124,8 +124,8 @@ public class SignupModel : PageModel
         }
 
         var exams = applicant.Attempts
-            .Select(a => a.Section)
-            .OfType<string>()
+            .Where(a => a.Section is not null)
+            .Select(a => new RegisteredExam(a.Section!, a.Password))
             .ToList();
         _registrationNotifier.NotifyRegistration(
             applicant.FirstName,

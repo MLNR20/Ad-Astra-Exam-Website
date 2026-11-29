@@ -17,10 +17,13 @@ public class EmailSettings
     public string? Password { get; set; }
 }
 
+/// <summary>One exam the applicant signed up for, and the password that starts it.</summary>
+public record RegisteredExam(string Department, string? Password);
+
 public interface IRegistrationNotifier
 {
     /// <summary>Emails the applicant who just registered, at the address they signed up with. Never throws; failures are logged.</summary>
-    void NotifyRegistration(string firstName, string lastName, string email, string studentNo, string academicYear, IReadOnlyList<string> exams);
+    void NotifyRegistration(string firstName, string lastName, string email, string studentNo, string academicYear, IReadOnlyList<RegisteredExam> exams);
 }
 
 public class SmtpRegistrationNotifier : IRegistrationNotifier
@@ -34,7 +37,7 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
         _logger = logger;
     }
 
-    public void NotifyRegistration(string firstName, string lastName, string email, string studentNo, string academicYear, IReadOnlyList<string> exams)
+    public void NotifyRegistration(string firstName, string lastName, string email, string studentNo, string academicYear, IReadOnlyList<RegisteredExam> exams)
     {
         var applicantName = $"{firstName} {lastName}".Trim();
 
@@ -68,7 +71,7 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
         return $"Welcome to Ad Astra, {singleLineName}";
     }
 
-    public static string BuildBody(string firstName, string lastName, string studentNo, string academicYear, IReadOnlyList<string> exams)
+    public static string BuildBody(string firstName, string lastName, string studentNo, string academicYear, IReadOnlyList<RegisteredExam> exams)
     {
         var applicantName = $"{firstName} {lastName}".Trim();
 
@@ -78,6 +81,7 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
         body.AppendLine($"Glad to have you, {applicantName}! Before we begin your journey, we invite you to take our entrance exam to gauge your interests and your specialties.");
         body.AppendLine();
         body.AppendLine("Exam instructions:");
+        body.AppendLine("  - To start an exam, sign in with your student number and that exam's password.");
         body.AppendLine("  - Each exam may take up to 90 minutes.");
         body.AppendLine("  - You can go back to a previous page and change your answers.");
         body.AppendLine("  - Once you submit the final page, your answers are final and cannot be changed.");
@@ -99,7 +103,11 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
             body.AppendLine(exams.Count == 1 ? "Exam choice:" : "Exam choices:");
             for (var i = 0; i < exams.Count; i++)
             {
-                body.AppendLine($"  {i + 1}. {exams[i]}");
+                body.AppendLine($"  {i + 1}. {exams[i].Department}");
+                if (!string.IsNullOrEmpty(exams[i].Password))
+                {
+                    body.AppendLine($"     Exam password: {exams[i].Password}");
+                }
             }
         }
 
@@ -109,7 +117,7 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
     private const string HeaderBlack = "#000000";
 
     /// <summary>The styled HTML version of <see cref="BuildBody"/>: a black header, a greeting, and the details as a bordered table with a gray label column.</summary>
-    public static string BuildHtmlBody(string firstName, string lastName, string studentNo, string academicYear, IReadOnlyList<string> exams)
+    public static string BuildHtmlBody(string firstName, string lastName, string studentNo, string academicYear, IReadOnlyList<RegisteredExam> exams)
     {
         static string Encode(string value) => WebUtility.HtmlEncode(value);
 
@@ -134,7 +142,12 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
         {
             for (var i = 0; i < exams.Count; i++)
             {
-                details.Append(Row(exams.Count == 1 ? "Exam Choice" : $"Choice {i + 1}", Encode(exams[i])));
+                details.Append(Row(exams.Count == 1 ? "Exam Choice" : $"Choice {i + 1}", Encode(exams[i].Department)));
+                if (exams[i].Password is { Length: > 0 } password)
+                {
+                    details.Append(Row("Exam Password",
+                        $"<span style=\"font-family:Consolas,'Courier New',monospace;font-size:16px;font-weight:bold;\">{Encode(password)}</span>"));
+                }
             }
         }
 
@@ -156,6 +169,7 @@ public class SmtpRegistrationNotifier : IRegistrationNotifier
                   <p style="{paragraph}">Glad to have you! Before we begin your journey, we invite you to take our entrance exam to gauge your interests and your specialties.</p>
                   <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:#333333;">Exam instructions</p>
                   <ul style="margin:0 0 24px;padding-left:20px;font-size:15px;line-height:1.7;color:#333333;">
+                    <li>To start an exam, sign in with your student number and that exam's password.</li>
                     <li>Each exam may take up to 90 minutes.</li>
                     <li>You can go back to a previous page and change your answers.</li>
                     <li>Once you submit the final page, your answers are final and cannot be changed.</li>

@@ -121,7 +121,7 @@ public class ReturningModel : PageModel
 
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Your application is in. Your new exam passwords and schedule are on your dashboard.";
+        TempData["SuccessMessage"] = "Your application is in. Your new exam schedule is on your dashboard; ask Ad Astra staff for the exam passwords.";
         return RedirectToPage("/ApplicantPortal");
     }
 
