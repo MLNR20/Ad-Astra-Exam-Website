@@ -26,6 +26,10 @@ jobs:
       - name: Build with dotnet
         run: dotnet build --configuration Release
 
+      # A failing test fails this job, so the deploy job (needs: build) never runs.
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
       - name: dotnet publish
         run: dotnet publish -c Release -o "${{env.DOTNET_ROOT}}/myapp"
 
