@@ -488,6 +488,14 @@ header .navbar {
   height: auto;
 }
 
+/* Enlarge the form and branding on the side-by-side desktop layout */
+@media (min-width: 992px) {
+  .applicant-login-form-pane > div,
+  .applicant-login-aside > * {
+    zoom: 1.165;
+  }
+}
+
 /* Match the registration form: black-bordered fields and the same button sizing */
 .applicant-login-form-pane .form-control,
 .applicant-login-form-pane .input-group-text,
