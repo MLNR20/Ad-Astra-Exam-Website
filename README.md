@@ -27,7 +27,7 @@ Built with ASP.NET Core (.NET 10), Razor Pages, Entity Framework Core, SQL Serve
 
 - Manage departments, sections, courses, users, roles, role assignments and announcements
 - Analytics on applicants, scores and the question bank
-- Audit log of sign-ins and sign-outs
+- Audit log of sign-ins, sign-outs, and every record created, viewed, updated or deleted
 
 **Security and platform**
 

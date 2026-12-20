@@ -35,8 +35,11 @@ builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<AuditTrail>();
+builder.Services.AddScoped<AuditChangeInterceptor>();
+builder.Services.AddDbContext<ApplicationDbContext>((sp, options) => options
+    .UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+    .AddInterceptors(sp.GetRequiredService<AuditChangeInterceptor>()));
 builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 
 builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
@@ -139,6 +142,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseMiddleware<RefreshTokenMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<AuditLogMiddleware>();
 
 app.MapStaticAssets();
 app.MapRazorPages()

@@ -21,6 +21,9 @@ public class IndexModel : PageModel
         _mapper = mapper;
     }
 
+    // The table pages in the browser, so only the latest entries are sent to it.
+    private const int MaxEntries = 1000;
+
     public IList<AuditLogDto> AuditLogs { get; set; } = new List<AuditLogDto>();
 
     public async Task OnGetAsync()
@@ -28,6 +31,7 @@ public class IndexModel : PageModel
         var auditLogs = await _db.AuditLogs
             .Include(a => a.CreatedBy)
             .OrderByDescending(a => a.DateCreated)
+            .Take(MaxEntries)
             .ToListAsync();
 
         AuditLogs = _mapper.Map<IList<AuditLogDto>>(auditLogs);
