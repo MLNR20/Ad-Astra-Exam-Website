@@ -488,6 +488,10 @@ header .navbar {
   height: auto;
 }
 
+.applicant-login-aside .adastra-footer-text {
+  font-size: 1.3rem;
+}
+
 /* Enlarge the form and branding on the side-by-side desktop layout */
 @media (min-width: 992px) {
   .applicant-login-form-pane > div,
