@@ -30,7 +30,7 @@ public class ExamAccessCookie : IExamAccess
         context.Response.Cookies.Append(CookieName, _protector.Protect(attemptId.ToString(), Lifetime), new CookieOptions
         {
             HttpOnly = true,
-            Secure = context.Request.IsHttps,
+            Secure = true,
             SameSite = SameSiteMode.Lax,
             IsEssential = true,
         });
