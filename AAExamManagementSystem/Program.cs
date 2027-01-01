@@ -86,6 +86,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+builder.Services.Configure<CookiePolicyOptions>(CookieSecurity.Configure);
+
 builder.Services.AddScoped<IClaimsTransformation, ActiveRoleClaimsTransformation>();
 builder.Services.AddScoped<ActiveNameValidator>();
 builder.Services.AddScoped<ActiveQuestionValidator>();
@@ -158,6 +160,9 @@ app.UseMiddleware<StartupGateMiddleware>();
 app.UseHttpsRedirection();
 
 app.UseRouting();
+
+// Ahead of everything that writes a cookie.
+app.UseCookiePolicy();
 
 app.UseAuthentication();
 app.UseMiddleware<RefreshTokenMiddleware>();
